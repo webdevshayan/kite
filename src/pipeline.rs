@@ -144,11 +144,13 @@ impl EventSink for PostgresSink {
 }
 
 /// Test sink: keeps everything, asserts can snapshot it.
+#[allow(dead_code)] // constructed by tests only
 #[derive(Default)]
 pub struct VecSink {
     events: Mutex<Vec<ClickEvent>>,
 }
 
+#[allow(dead_code)] // used by tests only
 impl VecSink {
     pub fn new() -> Arc<Self> {
         Arc::new(Self::default())
@@ -177,11 +179,13 @@ impl EventSink for VecSink {
 
 /// Test sink that blocks the first flush until released, to force the channel
 /// to fill and the spill path to engage deterministically.
+#[allow(dead_code)] // constructed by tests only
 pub struct GatedSink {
     inner: Arc<VecSink>,
     gate: tokio::sync::watch::Receiver<bool>,
 }
 
+#[allow(dead_code)] // used by tests only
 impl GatedSink {
     pub fn pair() -> (Arc<Self>, tokio::sync::watch::Sender<bool>) {
         let (tx, rx) = tokio::sync::watch::channel(false);
