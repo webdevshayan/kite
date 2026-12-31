@@ -1,0 +1,128 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: k6/redirect-miss.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 400 max VUs, 1m0s max duration (incl. graceful stop):
+              * redirect_miss: 2000.00 iterations/s for 30s (maxVUs: 80-400, gracefulStop: 30s)
+
+
+running (0m01.0s), 002/080 VUs, 1971 complete and 0 interrupted iterations
+redirect_miss   [   3% ] 002/080 VUs  01.0s/30s  2000.00 iters/s
+
+running (0m02.0s), 000/080 VUs, 3972 complete and 0 interrupted iterations
+redirect_miss   [   7% ] 000/080 VUs  02.0s/30s  2000.00 iters/s
+
+running (0m03.0s), 000/080 VUs, 5972 complete and 0 interrupted iterations
+redirect_miss   [  10% ] 000/080 VUs  03.0s/30s  2000.00 iters/s
+
+running (0m04.0s), 002/080 VUs, 7971 complete and 0 interrupted iterations
+redirect_miss   [  13% ] 002/080 VUs  04.0s/30s  2000.00 iters/s
+
+running (0m05.0s), 001/080 VUs, 9972 complete and 0 interrupted iterations
+redirect_miss   [  17% ] 001/080 VUs  05.0s/30s  2000.00 iters/s
+time="2026-12-31T17:09:06+08:00" level=warning msg="The test has generated metrics with 100545 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+running (0m06.0s), 003/080 VUs, 11971 complete and 0 interrupted iterations
+redirect_miss   [  20% ] 003/080 VUs  06.0s/30s  2000.00 iters/s
+
+running (0m07.0s), 004/080 VUs, 13970 complete and 0 interrupted iterations
+redirect_miss   [  23% ] 004/080 VUs  07.0s/30s  2000.00 iters/s
+
+running (0m08.0s), 001/080 VUs, 15971 complete and 0 interrupted iterations
+redirect_miss   [  27% ] 001/080 VUs  08.0s/30s  2000.00 iters/s
+
+running (0m09.0s), 001/080 VUs, 17972 complete and 0 interrupted iterations
+redirect_miss   [  30% ] 001/080 VUs  09.0s/30s  2000.00 iters/s
+
+running (0m10.0s), 001/080 VUs, 19971 complete and 0 interrupted iterations
+redirect_miss   [  33% ] 001/080 VUs  10.0s/30s  2000.00 iters/s
+
+running (0m11.0s), 001/080 VUs, 21972 complete and 0 interrupted iterations
+redirect_miss   [  37% ] 001/080 VUs  11.0s/30s  2000.00 iters/s
+time="2026-12-31T17:09:13+08:00" level=warning msg="The test has generated metrics with 201309 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+running (0m12.0s), 001/080 VUs, 23971 complete and 0 interrupted iterations
+redirect_miss   [  40% ] 001/080 VUs  12.0s/30s  2000.00 iters/s
+
+running (0m13.0s), 006/080 VUs, 25963 complete and 0 interrupted iterations
+redirect_miss   [  43% ] 006/080 VUs  13.0s/30s  2000.00 iters/s
+
+running (0m14.0s), 002/080 VUs, 27971 complete and 0 interrupted iterations
+redirect_miss   [  47% ] 002/080 VUs  14.0s/30s  2000.00 iters/s
+
+running (0m15.0s), 001/080 VUs, 29972 complete and 0 interrupted iterations
+redirect_miss   [  50% ] 001/080 VUs  15.0s/30s  2000.00 iters/s
+
+running (0m16.0s), 000/080 VUs, 31971 complete and 0 interrupted iterations
+redirect_miss   [  53% ] 000/080 VUs  16.0s/30s  2000.00 iters/s
+
+running (0m17.0s), 000/080 VUs, 33971 complete and 0 interrupted iterations
+redirect_miss   [  57% ] 000/080 VUs  17.0s/30s  2000.00 iters/s
+
+running (0m18.0s), 008/080 VUs, 35965 complete and 0 interrupted iterations
+redirect_miss   [  60% ] 008/080 VUs  18.0s/30s  2000.00 iters/s
+
+running (0m19.0s), 000/080 VUs, 37972 complete and 0 interrupted iterations
+redirect_miss   [  63% ] 000/080 VUs  19.0s/30s  2000.00 iters/s
+
+running (0m20.0s), 002/080 VUs, 39971 complete and 0 interrupted iterations
+redirect_miss   [  67% ] 002/080 VUs  20.0s/30s  2000.00 iters/s
+
+running (0m21.0s), 000/080 VUs, 41971 complete and 0 interrupted iterations
+redirect_miss   [  70% ] 000/080 VUs  21.0s/30s  2000.00 iters/s
+
+running (0m22.0s), 000/080 VUs, 43972 complete and 0 interrupted iterations
+redirect_miss   [  73% ] 000/080 VUs  22.0s/30s  2000.00 iters/s
+
+running (0m23.0s), 000/080 VUs, 45972 complete and 0 interrupted iterations
+redirect_miss   [  77% ] 000/080 VUs  23.0s/30s  2000.00 iters/s
+
+running (0m24.0s), 001/080 VUs, 47972 complete and 0 interrupted iterations
+redirect_miss   [  80% ] 001/080 VUs  24.0s/30s  2000.00 iters/s
+
+running (0m25.0s), 002/080 VUs, 49971 complete and 0 interrupted iterations
+redirect_miss   [  83% ] 002/080 VUs  25.0s/30s  2000.00 iters/s
+time="2026-12-31T17:09:26+08:00" level=warning msg="The test has generated metrics with 400398 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+running (0m26.0s), 001/080 VUs, 51971 complete and 0 interrupted iterations
+redirect_miss   [  87% ] 001/080 VUs  26.0s/30s  2000.00 iters/s
+
+running (0m27.0s), 000/080 VUs, 53972 complete and 0 interrupted iterations
+redirect_miss   [  90% ] 000/080 VUs  27.0s/30s  2000.00 iters/s
+
+running (0m28.0s), 005/080 VUs, 55970 complete and 0 interrupted iterations
+redirect_miss   [  93% ] 005/080 VUs  28.0s/30s  2000.00 iters/s
+
+running (0m29.0s), 002/080 VUs, 57971 complete and 0 interrupted iterations
+redirect_miss   [  97% ] 002/080 VUs  29.0s/30s  2000.00 iters/s
+
+running (0m30.0s), 000/080 VUs, 59972 complete and 0 interrupted iterations
+redirect_miss   [ 100% ] 000/080 VUs  30.0s/30s  2000.00 iters/s
+
+     data_received..................: 9.1 MB 305 kB/s
+     data_sent......................: 5.3 MB 177 kB/s
+     http_req_blocked...............: avg=5.68µs   min=827ns   med=2.46µs   p(50)=2.46µs   p(90)=4.21µs   p(95)=6.06µs  p(99)=22.68µs  max=12.04ms count=60000
+     http_req_connecting............: avg=1.84µs   min=0s      med=0s       p(50)=0s       p(90)=0s       p(95)=0s      p(99)=0s       max=11.77ms count=60000
+   ✓ http_req_duration..............: avg=530.79µs min=40.24µs med=314.69µs p(50)=314.69µs p(90)=598.88µs p(95)=1.31ms  p(99)=5.62ms   max=25.95ms count=60000
+       { expected_response:true }...: avg=530.79µs min=40.24µs med=314.69µs p(50)=314.69µs p(90)=598.88µs p(95)=1.31ms  p(99)=5.62ms   max=25.95ms count=60000
+   ✓ http_req_failed................: 0.00%  0 out of 60000
+     http_req_receiving.............: avg=40.67µs  min=4.33µs  med=19.39µs  p(50)=19.39µs  p(90)=61.46µs  p(95)=88.62µs p(99)=251.48µs max=17.12ms count=60000
+     http_req_sending...............: avg=35.6µs   min=1.75µs  med=6.79µs   p(50)=6.79µs   p(90)=17.51µs  p(95)=37.56µs p(99)=214.37µs max=21.63ms count=60000
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       p(50)=0s       p(90)=0s       p(95)=0s      p(99)=0s       max=0s      count=60000
+     http_req_waiting...............: avg=454.5µs  min=29.42µs med=271.7µs  p(50)=271.7µs  p(90)=536.68µs p(95)=1.08ms  p(99)=4.78ms   max=24.83ms count=60000
+     http_reqs......................: 60000  1999.918801/s
+     iteration_duration.............: avg=611.44µs min=69.69µs med=388.19µs p(50)=388.19µs p(90)=701.86µs p(95)=1.45ms  p(99)=5.87ms   max=27.86ms count=60000
+     iterations.....................: 60000  1999.918801/s
+     vus............................: 1      min=0          max=8 
+     vus_max........................: 80     min=80         max=80
+
+
+running (0m30.0s), 000/080 VUs, 60000 complete and 0 interrupted iterations
+redirect_miss ✓ [ 100% ] 000/080 VUs  30s  2000.00 iters/s

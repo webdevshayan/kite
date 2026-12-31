@@ -75,6 +75,27 @@ cache lookup (Redis or in-memory), one MPSC `try_send`, broadcast publish,
 302 — no Postgres I/O.
 
 <!-- BENCH_RESULTS -->
+### Results — 2026-12-31, sandbox VM (2 shared vCPU, 8 GB RAM, kernel 5.10.134; k6 and the server share the same 2 vCPUs)
+
+Cache backend for these runs: in-memory (`REDIS_URL` unset locally). The CI
+`bench` job produces the Redis-backed numbers on GitHub runners (2 vCPU) and
+uploads raw k6 JSON to artifacts; scripts and raw outputs live in `k6/`.
+
+| Scenario | Target rate | Achieved | Requests (30s) | Failures | p50 | p95 | p99 | max |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET /{code}` cache **hit** | 10,000 rps | **9,994.5 rps** | 299,848 | **0** (153 dropped iterations, 0.05%) | **0.17 ms** | 10.7 ms | **24.4 ms** | 56.6 ms |
+| `GET /{code}` cache **miss** (Postgres read + cache write-back) | 2,000 rps | **1,999.9 rps** | 60,000 | **0** | **0.31 ms** | 1.3 ms | **5.6 ms** | 26.0 ms |
+| `POST /links` (auth + SSRF + INSERT + rate limiter) | 500 rps | **500.0 rps** | 15,001 | 0 (100% `201`) | **1.53 ms** | 2.0 ms | **3.5 ms** | 19.6 ms |
+| Peak RSS during the 10k-rps run | < 50 MB | **18 MB** | — | — | — | — | — | — |
+
+Honest read of the hit-path p99: the published 10k-rps p99<10 ms target was
+**not** met on this hardware — p95 was 10.7 ms and p99 24.4 ms, with the load
+generator and the service pinned to the same two shared vCPUs (k6 itself
+consumes ~1 vCPU at 10k rps). The miss-path (p99 5.6 ms) and write-path
+(p99 3.5 ms) targets were met with large headroom, and the service held the
+full 10k rps with zero errors. Dedicated hardware (k6 on a separate host) is
+what the hit-path targets assume; re-run `./k6/run.sh` there and update this
+table. Server RSS stayed ≤ 18 MB under full load (target < 50 MB).
 
 ## Tests
 

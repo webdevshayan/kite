@@ -2,7 +2,7 @@
 // that was never requested, exercising the Postgres read path (SELECT + cache
 // write-back) instead of Redis. Seed first:
 //   kite bench-seed 200000 bmm   &&  RATE=2000 CODE_PREFIX=bmm CODE_SPACE=200000 k6 run k6/redirect-miss.js
-import http from 'k6';
+import http from 'k6/http';
 
 const BASE = __ENV.BASE || 'http://127.0.0.1:8080';
 const RATE = parseInt(__ENV.RATE || '2000', 10);

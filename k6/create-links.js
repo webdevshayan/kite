@@ -3,7 +3,7 @@
 // enough for the target rate, or expect 429s and read them honestly).
 //
 //   RATE=500 BASE=http://127.0.0.1:8080 API_KEY=... k6 run k6/create-links.js
-import http from 'k6';
+import http from 'k6/http';
 import { check } from 'k6';
 
 const BASE = __ENV.BASE || 'http://127.0.0.1:8080';

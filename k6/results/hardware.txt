@@ -1,0 +1,1 @@
+mode=local vcpus=2 ram_mb=8081 kernel=5.10.134-013.15.kangaroo.al8.x86_64

@@ -1,0 +1,59 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: k6/live-ws.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 35s max duration (incl. graceful stop):
+              * default: 1 looping VUs for 5s (gracefulStop: 30s)
+
+
+running (01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  1.0s/5s
+
+running (02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  2.0s/5s
+
+running (03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  3.0s/5s
+
+running (04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  4.0s/5s
+
+running (05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [ 100% ] 1 VUs  5.0s/5s
+
+     ✓ frame has cps
+     ✓ received frames
+     ✓ ws upgraded
+
+   ✓ checks.........................: 100.00% 7 out of 7
+     data_received..................: 1.2 kB  246 B/s
+     data_sent......................: 732 B   146 B/s
+     http_req_blocked...............: avg=53.37µs  min=791ns    med=2.36µs   max=258.82µs p(90)=156.84µs p(95)=207.83µs
+     http_req_connecting............: avg=39.55µs  min=0s       med=0s       max=197.78µs p(90)=118.67µs p(95)=158.22µs
+     http_req_duration..............: avg=121.91µs min=45.2µs   med=109.3µs  max=271.91µs p(90)=217.32µs p(95)=244.61µs
+       { expected_response:true }...: avg=121.91µs min=45.2µs   med=109.3µs  max=271.91µs p(90)=217.32µs p(95)=244.61µs
+     http_req_failed................: 0.00%   0 out of 5
+     http_req_receiving.............: avg=28.31µs  min=7.09µs   med=9.96µs   max=74.93µs  p(90)=61.23µs  p(95)=68.08µs 
+     http_req_sending...............: avg=18.61µs  min=3µs      med=5.19µs   max=70.7µs   p(90)=46.65µs  p(95)=58.67µs 
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=74.98µs  min=35.11µs  med=63.42µs  max=126.27µs p(90)=121.72µs p(95)=123.99µs
+     http_reqs......................: 5       0.999261/s
+     iteration_duration.............: avg=5s       min=5s       med=5s       max=5s       p(90)=5s       p(95)=5s      
+     iterations.....................: 1       0.199852/s
+     vus............................: 1       min=1      max=1
+     vus_max........................: 1       min=1      max=1
+     ws_connecting..................: avg=256.26µs min=256.26µs med=256.26µs max=256.26µs p(90)=256.26µs p(95)=256.26µs
+     ws_msgs_received...............: 5       0.999261/s
+     ws_session_duration............: avg=5s       min=5s       med=5s       max=5s       p(90)=5s       p(95)=5s      
+     ws_sessions....................: 1       0.199852/s
+
+
+running (05.0s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  5s

@@ -62,6 +62,11 @@ async fn cmd_bootstrap_key(cfg: Config, name: Option<String>) -> anyhow::Result<
 /// Seed N links with sequential codes for k6 cache-miss benchmarks.
 async fn cmd_bench_seed(cfg: Config, count: usize, prefix: String) -> anyhow::Result<()> {
     let pool = kite::init_db(&cfg).await?;
+    // Idempotent: re-seeding a prefix replaces that range (bench data only).
+    let like = format!("{}%", prefix.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_"));
+    sqlx::query!("DELETE FROM links WHERE code LIKE $1", like)
+        .execute(&pool)
+        .await?;
     let mut payload = String::with_capacity(count * 48);
     for i in 0..count {
         let code = format!("{prefix}{i}");
@@ -82,7 +87,9 @@ async fn cmd_bench_seed(cfg: Config, count: usize, prefix: String) -> anyhow::Re
 }
 
 fn init_tracing() {
+    // Logs to stderr: stdout belongs to command output (e.g. bootstrap-key).
     tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .json()
         .flatten_event(true)
