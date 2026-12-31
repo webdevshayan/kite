@@ -16,9 +16,15 @@ pub trait RateLimiter: Send + Sync + 'static {
     async fn allow(&self, bucket: &str, capacity: u32, refill_per_sec: f64) -> anyhow::Result<bool>;
 }
 
-struct Bucket {
+pub struct Bucket {
     tokens: f64,
     last: Instant,
+}
+
+/// Property-test helper: a bucket pre-filled to capacity.
+#[allow(dead_code)]
+pub fn test_bucket(capacity: u32) -> Bucket {
+    Bucket { tokens: capacity as f64, last: Instant::now() }
 }
 
 #[derive(Default)]
@@ -29,6 +35,25 @@ pub struct MemoryLimiter {
 impl MemoryLimiter {
     pub fn new() -> Arc<Self> {
         Arc::new(Self::default())
+    }
+
+    /// Pure token-bucket step, separated from `Instant::now()` so property
+    /// tests can drive it with logical time. Returns (allowed, tokens_after).
+    pub fn advance(
+        b: &mut Bucket,
+        capacity: u32,
+        refill_per_sec: f64,
+        now: Instant,
+    ) -> (bool, f64) {
+        let elapsed = now.duration_since(b.last).as_secs_f64();
+        b.tokens = (b.tokens + elapsed * refill_per_sec).min(capacity as f64);
+        b.last = now;
+        if b.tokens >= 1.0 {
+            b.tokens -= 1.0;
+            (true, b.tokens)
+        } else {
+            (false, b.tokens)
+        }
     }
 }
 
@@ -43,16 +68,8 @@ impl RateLimiter for MemoryLimiter {
             })
             .clone();
         let mut b = entry.lock().unwrap_or_else(|e| e.into_inner());
-        let now = Instant::now();
-        let elapsed = now.duration_since(b.last).as_secs_f64();
-        b.tokens = (b.tokens + elapsed * refill_per_sec).min(capacity as f64);
-        b.last = now;
-        if b.tokens >= 1.0 {
-            b.tokens -= 1.0;
-            Ok(true)
-        } else {
-            Ok(false)
-        }
+        let (allowed, _) = Self::advance(&mut b, capacity, refill_per_sec, Instant::now());
+        Ok(allowed)
     }
 }
 

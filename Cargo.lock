@@ -946,6 +946,8 @@ dependencies = [
  "dashmap",
  "futures",
  "hex",
+ "http",
+ "http-body-util",
  "proptest",
  "rand 0.8.8",
  "redis",
