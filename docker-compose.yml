@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kite
+      POSTGRES_PASSWORD: kite_dev_password
+      POSTGRES_DB: kite
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kite -d kite"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  kite:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://kite:kite_dev_password@postgres:5432/kite
+      REDIS_URL: redis://redis:6379
+      KITE_BIND: 0.0.0.0:8080
+      # Dev convenience ONLY — create real keys with `docker compose exec kite kite bootstrap-key prod`.
+      KITE_BOOTSTRAP_API_KEY: kite_dev_bootstrap_key
+      KITE_RATE_CAPACITY: "100000"
+      KITE_RATE_REFILL_PER_S: "100"
+      RUST_LOG: info
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

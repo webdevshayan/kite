@@ -1,0 +1,34 @@
+# Template for a future Fly.io deploy. Copy to fly.toml, set a real app name
+# and secrets (`fly secrets set DATABASE_URL=... REDIS_URL=...`), then
+# `fly deploy`. Kite itself is stateless; run Postgres+Redis via Fly
+# add-ons or managed services. Not used for the current docker-compose
+# deployment target.
+
+app = "kite-example"
+primary_region = "ams"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  KITE_BIND = "0.0.0.0:8080"
+  RUST_LOG = "info"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20000
+    hard_limit = 25000
+
+[[http_service.checks]]
+  interval = "10s"
+  grace_period = "5s"
+  method = "GET"
+  path = "/health"
