@@ -26,11 +26,16 @@ use axum::routing::{get, post};
 use axum::Router;
 use tokio::sync::broadcast;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
+use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 
 pub const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 /// Build the fully-wired application router.
+///
+/// Unmatched paths fall through to the static dashboard (`dashboard/dist`,
+/// built with `npm run build`); every API route and `/{code}` is matched
+/// before the fallback.
 pub fn build_router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health::health))
@@ -38,6 +43,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/links/{id}/stats", get(links::stats))
         .route("/live/{id}", get(live::live))
         .route("/{code}", get(redirect::redirect))
+        .fallback_service(ServeDir::new("dashboard/dist"))
         .layer(
             TraceLayer::new_for_http().make_span_with(|req: &Request| {
                 let request_id = req

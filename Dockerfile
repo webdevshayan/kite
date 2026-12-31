@@ -1,6 +1,11 @@
-# Multi-stage: build the Rust binary, then a minimal runtime image.
-# The dashboard (dashboard/dist) is copied in when present; the service
-# serves it at / when the directory exists (see README).
+# Multi-stage: dashboard (node) + Rust binary, then a minimal runtime image.
+
+FROM node:22-slim AS dashboard
+WORKDIR /dash
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci
+COPY dashboard ./
+RUN npm run build
 
 FROM rust:1-slim AS build
 WORKDIR /src
@@ -15,7 +20,9 @@ RUN touch src/*.rs src/**/*.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 COPY --from=build /src/target/release/kite /usr/local/bin/kite
+COPY --from=dashboard /dash/dist /app/dashboard/dist
 # non-root runtime user
 RUN useradd --system --uid 10001 kite
 USER kite
