@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 mkdir -p k6/results
 
 : "${DATABASE_URL:?DATABASE_URL required}"
-: "${REDIS_URL:?REDIS_URL required}"
+: "${REDIS_URL:-}"
 
 export PATH="$HOME/.cargo/bin:$PATH"
 BASE=http://127.0.0.1:8081

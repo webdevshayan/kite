@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT date_trunc('hour', ts) AS \"hour!\", count(*)::bigint AS \"clicks!\"\n         FROM clicks\n         WHERE link_id = $1 AND ts >= now() - INTERVAL '48 hours'\n         GROUP BY 1 ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hour!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 1,
+        "name": "clicks!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "acddf8a2cb47809da6b42d65c432b01462748196c2556514091193a0f5693116"
+}

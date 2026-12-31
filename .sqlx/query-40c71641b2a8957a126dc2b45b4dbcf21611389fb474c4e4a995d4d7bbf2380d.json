@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO api_keys (name, key_hash) VALUES ($1, $2)\n         ON CONFLICT (key_hash) DO UPDATE SET name = EXCLUDED.name\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "40c71641b2a8957a126dc2b45b4dbcf21611389fb474c4e4a995d4d7bbf2380d"
+}
