@@ -91,5 +91,8 @@ echo "peak_rss_kb,$PEAK_KB" >> "$RSS_LOG"
 echo "peak RSS: $((PEAK_KB / 1024)) MB  (log: $RSS_LOG)"
 
 echo "== summaries =="
-for f in k6/results/*-$TS.txt; do echo "--- $f"; grep -E '^  (http_req_duration|http_req_failed|checks|data_received)' "$f" | head -12; done
+for f in k6/results/*-$TS.txt; do
+  echo "--- $f"
+  grep -E '^  (http_req_duration|http_req_failed|checks|data_received)' "$f" | head -12 || true
+done
 echo "== benchmark suite complete ($TS) =="
