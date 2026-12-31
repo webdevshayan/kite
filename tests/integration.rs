@@ -37,8 +37,8 @@ fn test_config(rate_capacity: u32, rate_refill: f64) -> Config {
 }
 
 async fn test_state(rate_capacity: u32, rate_refill: f64) -> Option<AppState> {
-    if std::env::var("DATABASE_URL").is_err() {
-        eprintln!("DATABASE_URL not set; skipping integration test");
+    if postgres_url().is_none() {
+        eprintln!("no postgres:// DATABASE_URL; skipping integration test");
         return None;
     }
     Some(
