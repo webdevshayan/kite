@@ -12,9 +12,17 @@ use tower::ServiceExt;
 use kite::config::Config;
 use kite::state::AppState;
 
+/// Only a real postgres:// URL enables the tests — anything else (including
+/// an unrelated ambient DATABASE_URL, e.g. a sqlite file) skips them.
+fn postgres_url() -> Option<String> {
+    std::env::var("DATABASE_URL")
+        .ok()
+        .filter(|u| u.starts_with("postgres://"))
+}
+
 fn test_config(rate_capacity: u32, rate_refill: f64) -> Config {
     Config {
-        database_url: std::env::var("DATABASE_URL").unwrap_or_default(),
+        database_url: postgres_url().unwrap_or_default(),
         redis_url: None,
         bind: "127.0.0.1:0".parse().unwrap(),
         pool_min: 1,
