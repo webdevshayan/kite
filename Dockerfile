@@ -16,7 +16,7 @@ RUN mkdir src && echo "pub fn main() {}" > src/main.rs && cargo build --release 
 COPY . .
 # The query! macros need the committed sqlx offline cache (.sqlx/).
 ENV SQLX_OFFLINE=true
-RUN touch src/*.rs src/**/*.rs && cargo build --release --locked
+RUN find src -name "*.rs" -exec touch {} + && cargo build --release --locked
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*

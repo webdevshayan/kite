@@ -60,6 +60,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Integration tests (real Postgres + Redis)
         env:
+          SQLX_OFFLINE: "true"
           DATABASE_URL: postgres://kite:kite_ci_password@localhost:5432/kite
           REDIS_URL: redis://localhost:6379
         run: cargo test --test integration
