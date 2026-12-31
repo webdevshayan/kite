@@ -1,8 +1,11 @@
 use std::sync::OnceLock;
 use std::time::Instant;
 
+use axum::extract::State;
 use axum::Json;
 use serde::Serialize;
+
+use crate::state::AppState;
 
 static STARTED: OnceLock<Instant> = OnceLock::new();
 
@@ -35,8 +38,16 @@ pub struct HealthInfo {
     pub ok: bool,
     pub rss_mb: f64,
     pub uptime_s: u64,
+    /// Current depth of the click pipeline spill queue (non-zero means the
+    /// batch worker is falling behind the redirect rate).
+    pub spill_depth: u64,
 }
 
-pub async fn health() -> Json<HealthInfo> {
-    Json(HealthInfo { ok: true, rss_mb: rss_mb(), uptime_s: uptime_s() })
+pub async fn health(State(state): State<AppState>) -> Json<HealthInfo> {
+    Json(HealthInfo {
+        ok: true,
+        rss_mb: rss_mb(),
+        uptime_s: uptime_s(),
+        spill_depth: state.pipeline.spill_depth(),
+    })
 }

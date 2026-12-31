@@ -12,6 +12,10 @@ pub struct Config {
     pub flush_interval_ms: u64,
     /// Redirect cache TTL (seconds).
     pub cache_ttl_s: u64,
+    /// Token-bucket capacity per API key (burst size) for POST /links.
+    pub rate_capacity: u32,
+    /// Token-bucket refill rate per API key (tokens/second).
+    pub rate_refill_per_s: f64,
     /// Dev convenience: seed this API key at startup. Never set in prod.
     pub bootstrap_api_key: Option<String>,
 }
@@ -45,6 +49,8 @@ impl Config {
             batch_size: env_parse("KITE_BATCH_SIZE", 1_000)?,
             flush_interval_ms: env_parse("KITE_FLUSH_INTERVAL_MS", 1_000)?,
             cache_ttl_s: env_parse("KITE_CACHE_TTL_S", 300)?,
+            rate_capacity: env_parse("KITE_RATE_CAPACITY", 120)?,
+            rate_refill_per_s: env_parse("KITE_RATE_REFILL_PER_S", 10.0)?,
             bootstrap_api_key: env_opt("KITE_BOOTSTRAP_API_KEY"),
         })
     }
