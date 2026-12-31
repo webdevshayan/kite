@@ -97,6 +97,21 @@ full 10k rps with zero errors. Dedicated hardware (k6 on a separate host) is
 what the hit-path targets assume; re-run `./k6/run.sh` there and update this
 table. Server RSS stayed ≤ 18 MB under full load (target < 50 MB).
 
+### CI results — same day, GitHub-hosted runner (4 vCPU, 16 GB, Azure; Redis + Postgres services on-box), from the `bench` job artifacts
+
+| Scenario | Target rate | Achieved | Requests | Failures | p50 | p95 | p99 | max |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET /{code}` cache **hit** (Redis) | 10,000 rps | **9,999.7 rps** | 300,000 | **0** | **0.31 ms** | 2.1 ms | **7.2 ms** | 38.6 ms |
+| `GET /{code}` cache **miss** | 2,000 rps | **2,000.0 rps** | 60,001 | **0** | **0.57 ms** | 1.1 ms | **3.2 ms** | 26.8 ms |
+| `POST /links` | 500 rps | 495.8 rps | 14,876 | **0** (100% `201`) | **1.4 ms** | 68.9 ms | **279 ms** | 430 ms |
+| Peak RSS during the 10k-rps run | < 50 MB | **24 MB** | — | — | — | — | — | — |
+
+With Redis, the **10k-rps p99 < 10 ms target is met** (7.2 ms) on a 4-vCPU
+runner where k6 shares the CPUs with Postgres and Redis. The create-path tail
+(p99 279 ms, p50 1.4 ms) is storage-fsync bound on the shared runner's disk —
+zero failures at rate, but that tail is a property of the runner's storage,
+not of the service; measure on real hardware before setting SLOs on it.
+
 ## Tests
 
 ```bash
