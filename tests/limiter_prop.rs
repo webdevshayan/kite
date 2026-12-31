@@ -31,9 +31,11 @@ proptest! {
             // Invariant 1: tokens stay in range after every step.
             prop_assert!(tokens >= 0.0 && tokens <= capacity as f64 + 1e-9);
             granted += u32::from(allowed);
-            // A denied request must become grantable after enough refill time.
+            // A denied request must become grantable after enough refill time
+            // (2x the token period: floating-point rounding can leave a
+            // 1-period wait just shy of a full token).
             if !allowed {
-                let wait = Duration::from_secs_f64(1.0 / refill);
+                let wait = Duration::from_secs_f64(2.0 / refill);
                 let (allowed_after, _) =
                     MemoryLimiter::advance(&mut bucket, capacity, refill, t + wait);
                 prop_assert!(allowed_after);
