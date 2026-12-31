@@ -8,8 +8,8 @@ use tokio::sync::broadcast::error::RecvError;
 use uuid::Uuid;
 
 use crate::error::{ApiError, ApiResult};
-use crate::state::AppState;
 use crate::redirect::resolve_code;
+use crate::state::AppState;
 
 /// GET /live/{id} — WebSocket stream of clicks-per-second for a link.
 /// The id may be a link UUID or a code.

@@ -23,10 +23,13 @@ pub fn generate_key() -> String {
 
 async fn resolve_key(pool: &PgPool, presented: &str) -> ApiResult<Uuid> {
     let hash = hash_key(presented);
-    let row = sqlx::query!("SELECT id FROM api_keys WHERE key_hash = $1 AND NOT revoked", hash)
-        .fetch_optional(pool)
-        .await
-        .map_err(ApiError::internal)?;
+    let row = sqlx::query!(
+        "SELECT id FROM api_keys WHERE key_hash = $1 AND NOT revoked",
+        hash
+    )
+    .fetch_optional(pool)
+    .await
+    .map_err(ApiError::internal)?;
     row.map(|r| r.id)
         .ok_or_else(|| ApiError::unauthorized("invalid API key"))
 }
@@ -47,9 +50,11 @@ impl FromRequestParts<crate::state::AppState> for ApiKey {
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned)
             .or_else(|| {
-                parts.headers.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| {
-                    v.strip_prefix("Bearer ").map(str::to_owned)
-                })
+                parts
+                    .headers
+                    .get("authorization")
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|v| v.strip_prefix("Bearer ").map(str::to_owned))
             })
             .filter(|k| !k.is_empty())
             .ok_or_else(|| ApiError::unauthorized("missing API key"))?;
@@ -78,10 +83,13 @@ pub async fn bootstrap_key(pool: &PgPool, plaintext: &str, name: &str) -> ApiRes
 pub async fn create_key(pool: &PgPool, name: &str) -> ApiResult<String> {
     let plaintext = generate_key();
     let hash = hash_key(&plaintext);
-    sqlx::query!("INSERT INTO api_keys (name, key_hash) VALUES ($1, $2)", name, hash)
-        .execute(pool)
-        .await
-        .map_err(ApiError::internal)?;
+    sqlx::query!(
+        "INSERT INTO api_keys (name, key_hash) VALUES ($1, $2)",
+        name,
+        hash
+    )
+    .execute(pool)
+    .await
+    .map_err(ApiError::internal)?;
     Ok(plaintext)
 }
-

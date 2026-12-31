@@ -192,7 +192,10 @@ pub struct GatedSink {
 impl GatedSink {
     pub fn pair() -> (Arc<Self>, tokio::sync::watch::Sender<bool>) {
         let (tx, rx) = tokio::sync::watch::channel(false);
-        let sink = Arc::new(Self { inner: VecSink::new(), gate: rx });
+        let sink = Arc::new(Self {
+            inner: VecSink::new(),
+            gate: rx,
+        });
         (sink, tx)
     }
     pub fn snapshot(&self) -> Vec<ClickEvent> {
@@ -230,7 +233,10 @@ fn drain_spill(
     drop(q);
     spill_depth.set(depth as u64);
     if depth >= SPILL_WARN_DEPTH {
-        tracing::warn!(spill_depth = depth, "click spill depth is high; upstream writes are falling behind");
+        tracing::warn!(
+            spill_depth = depth,
+            "click spill depth is high; upstream writes are falling behind"
+        );
     }
 }
 
@@ -253,7 +259,10 @@ async fn flush(sink: &Arc<dyn EventSink>, buf: &mut Vec<ClickEvent>) -> u64 {
             }
         }
     }
-    tracing::error!(n = buf.len(), "click batch dropped after retries; payloads were logged");
+    tracing::error!(
+        n = buf.len(),
+        "click batch dropped after retries; payloads were logged"
+    );
     buf.clear();
     0
 }
@@ -355,7 +364,10 @@ impl ClickPipeline {
             drop(q);
             self.spill_depth.set(depth as u64);
             if depth >= SPILL_WARN_DEPTH {
-                tracing::warn!(spill_depth = depth, "click spill depth is high; upstream writes are falling behind");
+                tracing::warn!(
+                    spill_depth = depth,
+                    "click spill depth is high; upstream writes are falling behind"
+                );
             }
         }
     }
@@ -367,11 +379,7 @@ impl ClickPipeline {
     /// Graceful shutdown: drain channel + spill, write the final batch, exit.
     pub async fn flush_and_stop(self: Arc<Self>) -> anyhow::Result<u64> {
         let _ = self.ctl_tx.send(()).await;
-        let handle = self
-            .handle
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .take();
+        let handle = self.handle.lock().unwrap_or_else(|e| e.into_inner()).take();
         let written = match handle {
             Some(h) => h.await.unwrap_or(0),
             None => 0,
@@ -382,17 +390,13 @@ impl ClickPipeline {
 
 #[cfg(test)]
 mod tests {
-    use std::time::Instant;
     use super::*;
     use crate::singleflight::SingleFlight;
+    use std::time::Instant;
 
     #[test]
     fn copy_row_escapes_adversarial_fields() {
-        let ev = ClickEvent::now(
-            Uuid::nil(),
-            "DE",
-            "https://evil.test/?a=\\b\nc\td\re",
-        );
+        let ev = ClickEvent::now(Uuid::nil(), "DE", "https://evil.test/?a=\\b\nc\td\re");
         let row = ev.encode_copy_row();
         // Exactly one line: newlines inside fields are escaped.
         assert_eq!(row.matches('\n').count(), 1);
@@ -405,11 +409,7 @@ mod tests {
         let pipeline = ClickPipeline::start(sink.clone(), 500, Duration::from_millis(50));
         let n = 20_000u64;
         for i in 0..n {
-            pipeline.emit(ClickEvent::now(
-                Uuid::nil(),
-                "DE",
-                format!("r{i}"),
-            ));
+            pipeline.emit(ClickEvent::now(Uuid::nil(), "DE", format!("r{i}")));
         }
         let written = pipeline.flush_and_stop().await.unwrap();
         assert_eq!(sink.len() as u64, n);

@@ -44,22 +44,23 @@ pub fn build_router(state: AppState) -> Router {
         .route("/live/{id}", get(live::live))
         .route("/{code}", get(redirect::redirect))
         .fallback_service(ServeDir::new("dashboard/dist"))
-        .layer(
-            TraceLayer::new_for_http().make_span_with(|req: &Request| {
-                let request_id = req
-                    .headers()
-                    .get(&X_REQUEST_ID)
-                    .and_then(|v| v.to_str().ok())
-                    .unwrap_or("-");
-                tracing::info_span!(
-                    "http",
-                    method = %req.method(),
-                    path = %req.uri().path(),
-                    request_id,
-                )
-            }),
-        )
-        .layer(SetRequestIdLayer::new(X_REQUEST_ID.clone(), MakeRequestUuid))
+        .layer(TraceLayer::new_for_http().make_span_with(|req: &Request| {
+            let request_id = req
+                .headers()
+                .get(&X_REQUEST_ID)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("-");
+            tracing::info_span!(
+                "http",
+                method = %req.method(),
+                path = %req.uri().path(),
+                request_id,
+            )
+        }))
+        .layer(SetRequestIdLayer::new(
+            X_REQUEST_ID.clone(),
+            MakeRequestUuid,
+        ))
         .layer(PropagateRequestIdLayer::new(X_REQUEST_ID.clone()))
         .with_state(state)
 }
@@ -134,6 +135,10 @@ pub async fn init_db(cfg: &Config) -> anyhow::Result<sqlx::PgPool> {
         .connect(&cfg.database_url)
         .await?;
     sqlx::migrate!().run(&pool).await?;
-    tracing::info!(pool_min = cfg.pool_min, pool_max = cfg.pool_max, "postgres pool ready");
+    tracing::info!(
+        pool_min = cfg.pool_min,
+        pool_max = cfg.pool_max,
+        "postgres pool ready"
+    );
     Ok(pool)
 }

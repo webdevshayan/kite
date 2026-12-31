@@ -13,7 +13,8 @@ use redis::aio::ConnectionManager;
 #[async_trait::async_trait]
 pub trait RateLimiter: Send + Sync + 'static {
     /// One request attempt against a bucket. Returns `true` when allowed.
-    async fn allow(&self, bucket: &str, capacity: u32, refill_per_sec: f64) -> anyhow::Result<bool>;
+    async fn allow(&self, bucket: &str, capacity: u32, refill_per_sec: f64)
+        -> anyhow::Result<bool>;
 }
 
 pub struct Bucket {
@@ -24,7 +25,10 @@ pub struct Bucket {
 /// Property-test helper: a bucket pre-filled to capacity.
 #[allow(dead_code)]
 pub fn test_bucket(capacity: u32) -> Bucket {
-    Bucket { tokens: capacity as f64, last: Instant::now() }
+    Bucket {
+        tokens: capacity as f64,
+        last: Instant::now(),
+    }
 }
 
 #[derive(Default)]
@@ -59,12 +63,20 @@ impl MemoryLimiter {
 
 #[async_trait::async_trait]
 impl RateLimiter for MemoryLimiter {
-    async fn allow(&self, bucket: &str, capacity: u32, refill_per_sec: f64) -> anyhow::Result<bool> {
+    async fn allow(
+        &self,
+        bucket: &str,
+        capacity: u32,
+        refill_per_sec: f64,
+    ) -> anyhow::Result<bool> {
         let entry = self
             .buckets
             .entry(bucket.to_string())
             .or_insert_with(|| {
-                Arc::new(Mutex::new(Bucket { tokens: capacity as f64, last: Instant::now() }))
+                Arc::new(Mutex::new(Bucket {
+                    tokens: capacity as f64,
+                    last: Instant::now(),
+                }))
             })
             .clone();
         let mut b = entry.lock().unwrap_or_else(|e| e.into_inner());
@@ -114,7 +126,12 @@ impl RedisLimiter {
 
 #[async_trait::async_trait]
 impl RateLimiter for RedisLimiter {
-    async fn allow(&self, bucket: &str, capacity: u32, refill_per_sec: f64) -> anyhow::Result<bool> {
+    async fn allow(
+        &self,
+        bucket: &str,
+        capacity: u32,
+        refill_per_sec: f64,
+    ) -> anyhow::Result<bool> {
         let mut conn = self.conn.clone();
         let ttl_ms = ((capacity as f64 / refill_per_sec.max(0.001)) * 2.0 * 1000.0) as i64;
         let script = redis::Script::new(BUCKET_LUA);

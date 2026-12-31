@@ -13,7 +13,11 @@ pub async fn validate_target(raw: &str) -> Result<String, String> {
 
     match url.scheme() {
         "http" | "https" => {}
-        other => return Err(format!("unsupported scheme '{other}': only http/https are allowed")),
+        other => {
+            return Err(format!(
+                "unsupported scheme '{other}': only http/https are allowed"
+            ))
+        }
     }
     if !url.username().is_empty() || url.password().is_some() {
         return Err("credentials in URL are not allowed".to_string());
@@ -73,7 +77,7 @@ fn is_blocked_v4(ip: Ipv4Addr) -> bool {
         || (a == 192 && b == 0 && o[2] == 2)           // 192.0.2.0/24 TEST-NET-1
         || (a == 198 && (b == 18 || b == 19))          // 198.18/15 benchmarking
         || (a == 198 && b == 51 && o[2] == 100)        // TEST-NET-2
-        || (a == 203 && b == 0 && o[2] == 113)         // TEST-NET-3
+        || (a == 203 && b == 0 && o[2] == 113) // TEST-NET-3
 }
 
 fn is_blocked_v6(ip: Ipv6Addr) -> bool {

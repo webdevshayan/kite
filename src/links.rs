@@ -6,15 +6,17 @@ use uuid::Uuid;
 
 use crate::auth::ApiKey;
 use crate::error::{ApiError, ApiResult};
-use crate::state::AppState;
 use crate::redirect::resolve_code;
 use crate::ssrf::validate_target;
+use crate::state::AppState;
 
 const CODE_ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 fn is_valid_custom_code(code: &str) -> bool {
     (3..=64).contains(&code.len())
-        && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && code
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 fn generate_code() -> String {
@@ -26,7 +28,9 @@ fn generate_code() -> String {
 }
 
 fn is_unique_violation(e: &sqlx::Error) -> bool {
-    e.as_database_error().map(|d| d.is_unique_violation()).unwrap_or(false)
+    e.as_database_error()
+        .map(|d| d.is_unique_violation())
+        .unwrap_or(false)
 }
 
 #[derive(Deserialize)]
@@ -52,7 +56,11 @@ pub async fn create(
     let bucket = format!("rl:{key_id}");
     let allowed = state
         .limiter
-        .allow(&bucket, state.cfg.rate_capacity, state.cfg.rate_refill_per_s)
+        .allow(
+            &bucket,
+            state.cfg.rate_capacity,
+            state.cfg.rate_refill_per_s,
+        )
         .await
         .map_err(ApiError::internal)?;
     if !allowed {
@@ -81,10 +89,7 @@ pub async fn create(
 
     let mut last_err: Option<ApiError> = None;
     for attempt in 0..3 {
-        let code = payload
-            .code
-            .clone()
-            .unwrap_or_else(generate_code);
+        let code = payload.code.clone().unwrap_or_else(generate_code);
         let result = sqlx::query!(
             "INSERT INTO links (code, target, api_key_id) VALUES ($1, $2, $3)
              RETURNING id, code, target",
@@ -97,7 +102,13 @@ pub async fn create(
         match result {
             Ok(row) => {
                 tracing::info!(link_id = %row.id, code = %row.code, "link created");
-                return Ok((StatusCode::CREATED, Json(CreateLinkOut { code: row.code, target: row.target })));
+                return Ok((
+                    StatusCode::CREATED,
+                    Json(CreateLinkOut {
+                        code: row.code,
+                        target: row.target,
+                    }),
+                ));
             }
             Err(e) if is_unique_violation(&e) => {
                 if payload.code.is_some() {
@@ -177,12 +188,12 @@ pub async fn stats(
     .map_err(ApiError::internal)?
     .into_iter()
     .map(|r| Hourly {
-            hour: r
-                .hour
-                .format(&time::format_description::well_known::Rfc3339)
-                .unwrap_or_default(),
-            clicks: r.clicks,
-        })
+        hour: r
+            .hour
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default(),
+        clicks: r.clicks,
+    })
     .collect();
 
     let countries = sqlx::query!(
@@ -196,7 +207,10 @@ pub async fn stats(
     .await
     .map_err(ApiError::internal)?
     .into_iter()
-    .map(|r| Bucket { key: r.key, clicks: r.clicks })
+    .map(|r| Bucket {
+        key: r.key,
+        clicks: r.clicks,
+    })
     .collect();
 
     let referrers = sqlx::query!(
@@ -210,7 +224,10 @@ pub async fn stats(
     .await
     .map_err(ApiError::internal)?
     .into_iter()
-    .map(|r| Bucket { key: r.key, clicks: r.clicks })
+    .map(|r| Bucket {
+        key: r.key,
+        clicks: r.clicks,
+    })
     .collect();
 
     let totals = sqlx::query!(

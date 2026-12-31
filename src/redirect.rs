@@ -83,7 +83,9 @@ pub(crate) async fn resolve_code(
 
 fn is_valid_code(code: &str) -> bool {
     (1..=64).contains(&code.len())
-        && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && code
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 /// GET /{code} — cache-aside resolve, emit click, 302. Postgres is never
@@ -97,8 +99,7 @@ pub async fn redirect(
     if !is_valid_code(&code) {
         return Err(ApiError::not_found("unknown code"));
     }
-    let Some((link_id, target)) = resolve_code(&state, &code).await?
-    else {
+    let Some((link_id, target)) = resolve_code(&state, &code).await? else {
         return Err(ApiError::not_found("unknown code"));
     };
 
@@ -125,7 +126,10 @@ pub async fn redirect(
 
     Ok((
         StatusCode::FOUND,
-        [("location", target.as_str()), ("cache-control", "private, no-store")],
+        [
+            ("location", target.as_str()),
+            ("cache-control", "private, no-store"),
+        ],
     )
         .into_response())
 }

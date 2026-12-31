@@ -21,7 +21,9 @@ pub struct SingleFlight<K: Eq + Hash + Clone, T: Clone + Send + Sync + 'static> 
 
 impl<K: Eq + Hash + Clone, T: Clone + Send + Sync + 'static> Default for SingleFlight<K, T> {
     fn default() -> Self {
-        Self { inflight: DashMap::new() }
+        Self {
+            inflight: DashMap::new(),
+        }
     }
 }
 

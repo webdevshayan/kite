@@ -33,7 +33,11 @@ async fn test_state(rate_capacity: u32, rate_refill: f64) -> Option<AppState> {
         eprintln!("DATABASE_URL not set; skipping integration test");
         return None;
     }
-    Some(kite::build_state(test_config(rate_capacity, rate_refill)).await.unwrap())
+    Some(
+        kite::build_state(test_config(rate_capacity, rate_refill))
+            .await
+            .unwrap(),
+    )
 }
 
 async fn request(
@@ -50,15 +54,15 @@ async fn request(
     if body.is_some() {
         builder = builder.header("content-type", "application/json");
     }
-    let req = builder
-        .body(Body::from(body.unwrap_or_default()))
-        .unwrap();
+    let req = builder.body(Body::from(body.unwrap_or_default())).unwrap();
     app.oneshot(req).await.unwrap()
 }
 
 #[tokio::test]
 async fn create_redirect_stats_flow() {
-    let Some(state) = test_state(10_000, 1.0).await else { return };
+    let Some(state) = test_state(10_000, 1.0).await else {
+        return;
+    };
     let app = kite::build_router(state.clone());
 
     // 1. Create a link.
@@ -94,10 +98,7 @@ async fn create_redirect_stats_flow() {
             .await
             .unwrap();
         assert_eq!(res.status(), 302);
-        assert_eq!(
-            res.headers()["location"],
-            "https://example.com/integration"
-        );
+        assert_eq!(res.headers()["location"], "https://example.com/integration");
     }
 
     // 3. Unknown code → 404 (and negative-cached).
@@ -134,9 +135,15 @@ async fn create_redirect_stats_flow() {
     assert_eq!(stats["total_clicks"].as_i64().unwrap(), 3);
     assert_eq!(stats["last_24h"].as_i64().unwrap(), 3);
     let countries = stats["countries"].as_array().unwrap();
-    let us = countries.iter().find(|c| c["key"] == "US").expect("US bucket");
+    let us = countries
+        .iter()
+        .find(|c| c["key"] == "US")
+        .expect("US bucket");
     assert_eq!(us["clicks"].as_i64().unwrap(), 2);
-    let de = countries.iter().find(|c| c["key"] == "DE").expect("DE bucket");
+    let de = countries
+        .iter()
+        .find(|c| c["key"] == "DE")
+        .expect("DE bucket");
     assert_eq!(de["clicks"].as_i64().unwrap(), 1);
     let referrers = stats["referrers"].as_array().unwrap();
     assert!(referrers.iter().any(|r| r["key"] == "reddit.com"));
@@ -153,7 +160,9 @@ async fn create_redirect_stats_flow() {
 
 #[tokio::test]
 async fn rate_limit_returns_429_after_burst() {
-    let Some(state) = test_state(2, 0.001).await else { return };
+    let Some(state) = test_state(2, 0.001).await else {
+        return;
+    };
     let app = kite::build_router(state);
 
     for i in 0..2 {
@@ -180,10 +189,19 @@ async fn rate_limit_returns_429_after_burst() {
 
 #[tokio::test]
 async fn unauthorized_requests_are_rejected() {
-    let Some(state) = test_state(10_000, 1.0).await else { return };
+    let Some(state) = test_state(10_000, 1.0).await else {
+        return;
+    };
     let app = kite::build_router(state);
 
-    let res = request(app.clone(), "POST", "/links", Some("wrong_key"), Some("{}".into())).await;
+    let res = request(
+        app.clone(),
+        "POST",
+        "/links",
+        Some("wrong_key"),
+        Some("{}".into()),
+    )
+    .await;
     assert_eq!(res.status(), 401);
     let res = request(app, "POST", "/links", None, Some("{}".into())).await;
     assert_eq!(res.status(), 401);
