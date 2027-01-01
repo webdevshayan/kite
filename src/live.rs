@@ -7,6 +7,7 @@ use serde_json::json;
 use tokio::sync::broadcast::error::RecvError;
 use uuid::Uuid;
 
+use crate::auth::ApiKey;
 use crate::error::{ApiError, ApiResult};
 use crate::redirect::resolve_code;
 use crate::state::AppState;
@@ -17,6 +18,7 @@ pub async fn live(
     ws: WebSocketUpgrade,
     State(state): State<AppState>,
     Path(id): Path<String>,
+    key: ApiKey,
 ) -> ApiResult<Response> {
     let link_id = match Uuid::parse_str(&id) {
         Ok(link_id) => link_id,
@@ -27,6 +29,17 @@ pub async fn live(
                 .0
         }
     };
+    // Ownership: the socket may only stream a link belonging to this key.
+    let owner = sqlx::query!("SELECT api_key_id FROM links WHERE id = $1", link_id)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(ApiError::internal)?
+        .ok_or_else(|| ApiError::not_found("unknown link"))?
+        .api_key_id;
+    if owner != Some(key.0) {
+        return Err(ApiError::not_found("unknown link"));
+    }
+
     Ok(ws.on_upgrade(move |socket| stream_clicks(socket, state, link_id)))
 }
 

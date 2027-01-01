@@ -157,7 +157,7 @@ pub struct Bucket {
 pub async fn stats(
     State(state): State<AppState>,
     Path(id): Path<String>,
-    _key: ApiKey,
+    key: ApiKey,
 ) -> ApiResult<Json<StatsOut>> {
     let (link_id, _code, target) = match Uuid::parse_str(&id) {
         Ok(link_id) => {
@@ -175,6 +175,17 @@ pub async fn stats(
             (link_id, id, target)
         }
     };
+
+    // Ownership: a valid API key may only read stats for its own links.
+    let owner = sqlx::query!("SELECT api_key_id FROM links WHERE id = $1", link_id)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(ApiError::internal)?
+        .ok_or_else(|| ApiError::not_found("unknown link"))?
+        .api_key_id;
+    if owner != Some(key.0) {
+        return Err(ApiError::not_found("unknown link"));
+    }
 
     let hourly = sqlx::query!(
         r#"SELECT date_trunc('hour', ts) AS "hour!", count(*)::bigint AS "clicks!"
