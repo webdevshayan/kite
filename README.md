@@ -72,7 +72,7 @@ live in `k6/`, raw results in `k6/results/`. Numbers below were produced by
 `./k6/run.sh` on the recorded hardware in `k6/results/hardware.txt` —
 **reported as measured**, not projected. Redirect handler work per request:
 cache lookup (Redis or in-memory), one MPSC `try_send`, broadcast publish,
-302 — no Postgres I/O.
+302, no Postgres I/O.
 
 <!-- BENCH_RESULTS -->
 ### Results — 2026-12-31, sandbox VM (2 shared vCPU, 8 GB RAM, kernel 5.10.134; k6 and the server share the same 2 vCPUs)
@@ -123,10 +123,10 @@ docker compose up --build --wait    # full-stack smoke (also run in CI)
 - `src/pipeline.rs` — zero-event-loss tests: graceful shutdown drains channel
   + spill exactly; a stalled sink forces 80k events through the memory spill
   without blocking emitters; COPY row escaping against adversarial strings.
-- `tests/integration.rs` — in-process router against real Postgres: create →
+- `tests/integration.rs`, in-process router against real Postgres: create →
   redirect ×3 → stats aggregates (country/referrer/hour), 404 negative path,
   SSRF rejection, 429 rate limit, 401 auth, health.
-- `tests/limiter_prop.rs` — proptest: 256 random schedules prove tokens stay
+- `tests/limiter_prop.rs`, proptest: 256 random schedules prove tokens stay
   in `[0, capacity]` and grants never exceed `capacity + elapsed·refill`.
 - `.sqlx/` (committed offline cache) lets CI build with `SQLX_OFFLINE=true`
   without any database; the `docker-compose` CI job verifies the full stack.
