@@ -4,3 +4,5 @@
 k6/results/*.json
 !k6/results/.gitkeep
 .DS_Store
+node_modules/
+dashboard/dist/
