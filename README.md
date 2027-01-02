@@ -145,6 +145,10 @@ property tests → integration (Postgres+Redis services) → docker-compose smok
   bounded window.
 - No link deletion UI; `KvCache::del` exists for a future delete path.
 
+## Behind the code
+
+This project is built AI-assisted, and the git history shows it: some commits were written by coding agents working from a task plan, and the issue tracker mixes agent-opened plan items with human review findings. What stays human: the direction, the tradeoffs, and the sign-off on what ships.
+
 ## License
 
 MIT
